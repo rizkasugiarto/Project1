@@ -30,6 +30,13 @@ app.use(express.json());
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    try {
+      const parsedOrigin = new URL(origin);
+      const isLocalOrigin = ['localhost', '127.0.0.1'].includes(parsedOrigin.hostname);
+      if (isLocalOrigin) return callback(null, true);
+    } catch {
+      // Reject malformed origins below.
+    }
     callback(new Error('Origin tidak diizinkan'));
   },
   credentials: true,
