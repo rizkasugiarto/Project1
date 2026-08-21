@@ -84,7 +84,7 @@ export async function renderCustomerPage(container) {
           </div>
 
           <p style="text-align:center;color:var(--text-secondary);margin-top:24px;font-size:0.9rem;">
-        ⚠️ Pesanan sesuai menu, tidak bisa request (custom).
+        ⚠️ Pesanan sesuai menu. Tidak bisa request, mengganti, atau mengurangi bahan (termasuk bahan yang memicu alergi). Mohon baca deskripsi produk sebelum order.
       </p>
 
       <div class="divider"></div>

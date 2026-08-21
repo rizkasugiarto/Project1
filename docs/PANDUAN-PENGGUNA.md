@@ -40,6 +40,8 @@ Jika PO tutup, customer tidak dapat mengirim pesanan sampai admin membuka kembal
 
 Mohon baca deskripsi produk terlebih dahulu. Setiap paket dikemas dalam box ukuran **2.000 ml** untuk porsi **1-2 orang**. Isian dominan kerang hijau, sedangkan isian lainnya menyesuaikan harga bahan dan harga jual. Jumlah udang di setiap porsi tidak selalu banyak.
 
+Pesanan tidak bisa request, mengganti, atau mengurangi bahan, termasuk bahan yang memicu alergi. Jika memiliki alergi, pertimbangkan dengan hati-hati sebelum order.
+
 ## 4. Membuat Pesanan
 
 1. Buka menu **Order**.
