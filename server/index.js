@@ -19,6 +19,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const isHttps = String(process.env.APP_URL || '').startsWith('https://');
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3001',
@@ -46,7 +47,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: process.env.NODE_ENV === 'production',
+    secure: isHttps,
     httpOnly: true,
     maxAge: 24 * 60 * 60 * 1000 // 1 hari
   }
