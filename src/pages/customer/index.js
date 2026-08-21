@@ -251,7 +251,8 @@ function renderProducts(products, isOpen) {
         <h3 style="font-size:1.1rem;margin:0;">${p.nama}</h3>
         <span style="font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:800;color:var(--brand-primary);white-space:nowrap;margin-left:8px;">${formatRupiah(p.harga)}</span>
       </div>
-      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">🐟 ${p.deskripsi}</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">🐟 ${p.deskripsi}</p>
+      <p style="font-size:0.78rem;color:var(--brand-secondary);font-weight:700;margin-bottom:12px;">1 box isi 2.000 ml · 1 porsi untuk 1-2 orang</p>
       ${isOpen ? `
         <div class="product-select-indicator" style="height:3px;border-radius:99px;background:var(--border-subtle);transition:background 0.3s;"></div>
         <button class="btn btn-secondary btn-sm" style="margin-top:12px;width:100%;" onclick="selectProduct(${p.id})">

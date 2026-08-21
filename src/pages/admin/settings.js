@@ -1,14 +1,15 @@
-import { settings, products, codZones } from '../../api/index.js';
+import { settings, products, codZones, testimonials } from '../../api/index.js';
 import { formatRupiah, getDayName, showToast } from '../../utils/format.js';
 
 export async function renderAdminSettings(content) {
   content.innerHTML = `<div class="loading-overlay"><div class="spinner"></div></div>`;
 
   try {
-    const [settingsData, productsData, zonesData] = await Promise.all([
+    const [settingsData, productsData, zonesData, testimonialsData] = await Promise.all([
       settings.get(),
       products.getAll(),
       codZones.getAllAdmin(),
+      testimonials.getAllAdmin(),
     ]);
 
     content.innerHTML = `
@@ -20,6 +21,7 @@ export async function renderAdminSettings(content) {
         <button class="tab-btn active" data-tab="preorder">📅 Pre-order</button>
         <button class="tab-btn" data-tab="products">🛒 Produk</button>
         <button class="tab-btn" data-tab="zones">🚗 Titik COD</button>
+          <button class="tab-btn" data-tab="testimonials">💬 Testimoni</button>
       </div>
 
       <div id="tab-preorder" class="tab-content">
@@ -30,6 +32,9 @@ export async function renderAdminSettings(content) {
       </div>
       <div id="tab-zones" class="tab-content" style="display:none;">
         ${renderZonesTab(zonesData)}
+      </div>
+      <div id="tab-testimonials" class="tab-content" style="display:none;">
+        ${renderTestimonialsTab(testimonialsData)}
       </div>
     `;
 
@@ -47,10 +52,73 @@ export async function renderAdminSettings(content) {
     setupPreorderHandlers(settingsData, content);
     setupProductHandlers(productsData, content);
     setupZoneHandlers(zonesData, content);
+    setupTestimonialsHandlers(content);
 
   } catch (err) {
     content.innerHTML = `<div class="alert alert-warning">Gagal memuat pengaturan: ${err.message}</div>`;
   }
+}
+
+function renderTestimonialsTab(testimonialsData) {
+  return `
+    <div class="settings-section animate-fadeIn">
+      <div class="settings-section-title">💬 Kelola Testimoni</div>
+      <p class="form-hint" style="margin-bottom:16px;">Testimoni nonaktif tidak tampil di halaman customer.</p>
+      <div class="testimonial-admin-list">
+        ${testimonialsData.length === 0 ? '<div class="empty-state"><p>Belum ada testimoni.</p></div>' : testimonialsData.map(item => `
+          <article class="testimonial-admin-item ${item.aktif ? '' : 'is-inactive'}" data-testimonial-id="${item.id}">
+            ${item.image_url ? `<img src="${item.image_url}" alt="Foto testimoni ${item.nama}" class="testimonial-admin-image">` : '<div class="testimonial-admin-image testimonial-admin-placeholder">Tidak ada foto</div>'}
+            <div class="testimonial-admin-body">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                <div><strong>${item.nama}</strong><div class="testimonial-rating">${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}</div></div>
+                <span class="badge ${item.aktif ? 'badge-open' : 'badge-closed'}">${item.aktif ? 'Tampil' : 'Disembunyikan'}</span>
+              </div>
+              <p class="testimonial-text" style="margin:8px 0;">${escapeAdminText(item.komentar)}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm toggle-testimonial-btn" data-active="${item.aktif}">${item.aktif ? 'Sembunyikan' : 'Tampilkan'}</button>
+                <button class="btn btn-danger btn-sm delete-testimonial-btn">Hapus</button>
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function escapeAdminText(value) {
+  return String(value || '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
+}
+
+function setupTestimonialsHandlers(content) {
+  content.querySelectorAll('.toggle-testimonial-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const item = btn.closest('[data-testimonial-id]');
+      const id = item.dataset.testimonialId;
+      const aktif = btn.dataset.active !== 'true';
+      try {
+        await testimonials.update(id, { aktif });
+        item.classList.toggle('is-inactive', !aktif);
+        btn.dataset.active = String(aktif);
+        btn.textContent = aktif ? 'Sembunyikan' : 'Tampilkan';
+        item.querySelector('.badge').textContent = aktif ? 'Tampil' : 'Disembunyikan';
+        item.querySelector('.badge').className = `badge ${aktif ? 'badge-open' : 'badge-closed'}`;
+        showToast(`Testimoni ${aktif ? 'ditampilkan' : 'disembunyikan'}!`, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
+
+  content.querySelectorAll('.delete-testimonial-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const item = btn.closest('[data-testimonial-id]');
+      if (!confirm('Hapus testimoni ini secara permanen?')) return;
+      try {
+        await testimonials.delete(item.dataset.testimonialId);
+        item.remove();
+        showToast('Testimoni berhasil dihapus!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  });
 }
 
 // === PRE-ORDER TAB ===

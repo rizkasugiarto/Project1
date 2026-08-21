@@ -51,6 +51,17 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET /api/testimonials/all - admin: semua testimoni
+router.get('/all', requireAuth, async (req, res) => {
+  try {
+    await ensureTable();
+    const { rows } = await pool.query('SELECT * FROM testimonials ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.post('/', upload.single('image'), async (req, res) => {
   try {
     const nama = req.body.nama?.trim();
@@ -69,6 +80,33 @@ router.post('/', upload.single('image'), async (req, res) => {
       [nama, komentar, rating, imageUrl]
     );
     res.status(201).json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PATCH /api/testimonials/:id - admin: aktif/nonaktif
+router.patch('/:id', requireAuth, async (req, res) => {
+  try {
+    const { aktif } = req.body;
+    if (typeof aktif !== 'boolean') return res.status(400).json({ error: 'Status testimoni tidak valid' });
+    const { rows } = await pool.query(
+      'UPDATE testimonials SET aktif = $1 WHERE id = $2 RETURNING *',
+      [aktif, req.params.id]
+    );
+    if (rows.length === 0) return res.status(404).json({ error: 'Testimoni tidak ditemukan' });
+    res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/testimonials/:id - admin: hapus testimoni
+router.delete('/:id', requireAuth, async (req, res) => {
+  try {
+    const { rowCount } = await pool.query('DELETE FROM testimonials WHERE id = $1', [req.params.id]);
+    if (rowCount === 0) return res.status(404).json({ error: 'Testimoni tidak ditemukan' });
+    res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -1,29 +1,5 @@
 import { testimonials as testimonialsApi } from '../../api/index.js';
 
-const sampleTestimonials = [
-  {
-    name: 'Teh Rina',
-    handle: '@rina_bogor',
-    date: '2 hari lalu',
-    image: '/img/kepiting.jpg',
-    text: 'Kepitingnya fresh, bumbunya meresap banget. Porsi juga pas untuk makan bareng keluarga!',
-  },
-  {
-    name: 'Deden',
-    handle: '@deden.sadeng',
-    date: '5 hari lalu',
-    image: '/img/baby-gurita.jpg',
-    text: 'Order gampang, admin fast response, dan paket datang sesuai jadwal. Bakal repeat order lagi.',
-  },
-  {
-    name: 'Mey',
-    handle: '@mey.cibedug',
-    date: '1 minggu lalu',
-    image: '/img/kepiting.jpg',
-    text: 'Rasanya enak dan seafood-nya tidak amis. Recommended buat acara keluarga di rumah.',
-  },
-];
-
 export async function renderTestimonials(container) {
   let testimonials = [];
   try {
@@ -32,17 +8,14 @@ export async function renderTestimonials(container) {
     console.error('Gagal memuat testimoni:', err);
   }
 
-  const reviewList = [
-    ...testimonials.map(item => ({
+  const reviewList = testimonials.map(item => ({
       name: item.nama,
       handle: 'Customer Adinda Seafood',
       date: new Date(item.created_at).toLocaleDateString('id-ID'),
       image: item.image_url,
       rating: item.rating,
       text: item.komentar,
-    })),
-    ...sampleTestimonials,
-  ];
+    }));
 
   container.innerHTML = `
     <div class="customer-header" style="padding-bottom:24px;">
@@ -90,6 +63,7 @@ export async function renderTestimonials(container) {
         <span style="font-size:0.75rem;color:var(--text-muted);">Review pelanggan</span>
       </div>
       <div class="testimonial-feed">
+        ${reviewList.length === 0 ? '<div class="empty-state"><p>Belum ada testimoni. Jadilah customer pertama yang menulis review.</p></div>' : ''}
         ${reviewList.map((testimonial, index) => `
           <article class="testimonial-card animate-fadeIn" style="animation-delay:${index * 80}ms;">
             <div class="testimonial-photo-wrap">

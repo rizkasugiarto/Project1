@@ -62,6 +62,9 @@ export const codZones = {
 // ========== TESTIMONIALS ==========
 export const testimonials = {
   getAll: () => request('/testimonials'),
+  getAllAdmin: () => request('/testimonials/all'),
+  update: (id, data) => request(`/testimonials/${id}`, { method: 'PATCH', body: data }),
+  delete: (id) => request(`/testimonials/${id}`, { method: 'DELETE' }),
   create: (formData) => fetch(`${BASE_URL}/testimonials`, {
     method: 'POST',
     body: formData,

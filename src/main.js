@@ -9,11 +9,10 @@ const app = document.getElementById('app');
 function renderNavigation() {
   const hash = window.location.hash;
   const isAdmin = hash.startsWith('#/admin');
-
-  if (isAdmin) return; // No bottom nav on admin
-
   const existingNav = document.getElementById('bottom-nav');
+
   if (existingNav) existingNav.remove();
+  if (isAdmin) return; // No bottom nav on admin
 
   const nav = document.createElement('nav');
   nav.id = 'bottom-nav';
