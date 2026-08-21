@@ -59,6 +59,13 @@ router.post('/upload', requireAuth, upload.single('image'), (req, res) => {
   }
 });
 
+router.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError || err.message?.startsWith('File harus')) {
+    return res.status(400).json({ error: err.message });
+  }
+  next(err);
+});
+
 // POST /api/products — admin only
 router.post('/', requireAuth, async (req, res) => {
   try {

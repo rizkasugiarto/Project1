@@ -4,6 +4,7 @@ import session from 'express-session';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import helmet from 'helmet';
 
 import authRouter from './routes/auth.js';
 import ordersRouter from './routes/orders.js';
@@ -11,6 +12,7 @@ import productsRouter from './routes/products.js';
 import codZonesRouter from './routes/cod-zones.js';
 import settingsRouter from './routes/settings.js';
 import testimonialsRouter from './routes/testimonials.js';
+import { rateLimit } from 'express-rate-limit';
 
 dotenv.config();
 
@@ -27,7 +29,9 @@ const allowedOrigins = [
 ].filter(Boolean);
 
 // Middleware
-app.use(express.json());
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
@@ -51,6 +55,14 @@ app.use(session({
     httpOnly: true,
     maxAge: 24 * 60 * 60 * 1000 // 1 hari
   }
+}));
+
+app.use('/api/auth', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Terlalu banyak percobaan. Coba lagi beberapa menit.' },
 }));
 
 // Serve uploaded images statically
@@ -79,6 +91,24 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Adinda Seafood API running' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🦀 Adinda Seafood API berjalan di http://localhost:${PORT}`);
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Endpoint tidak ditemukan' });
 });
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({
+    error: process.env.NODE_ENV === 'production'
+      ? 'Terjadi kesalahan pada server'
+      : err.message,
+  });
+});
+
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`🦀 Adinda Seafood API berjalan di http://localhost:${PORT}`);
+  });
+}
+
+export default app;

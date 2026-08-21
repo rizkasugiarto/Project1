@@ -86,6 +86,13 @@ router.post('/', upload.single('image'), async (req, res) => {
   }
 });
 
+router.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError || err.message?.startsWith('File harus')) {
+    return res.status(400).json({ error: err.message });
+  }
+  next(err);
+});
+
 // PATCH /api/testimonials/:id - admin: aktif/nonaktif
 router.patch('/:id', requireAuth, async (req, res) => {
   try {
