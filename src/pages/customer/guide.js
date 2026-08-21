@@ -48,6 +48,9 @@ export function renderGuidePage(container) {
         <h2>Selamat datang 👋</h2>
         <p>Ikuti langkah-langkah di bawah ini untuk memesan, melacak pesanan, dan menulis testimoni.</p>
       </div>
+      <div class="guide-notice alert alert-info">
+        <strong>Penting sebelum order:</strong> Mohon baca deskripsi produk terlebih dahulu. Setiap paket dikemas dalam box ukuran 2.000 ml untuk porsi 1-2 orang. Isian dominan kerang hijau, sedangkan isian lainnya menyesuaikan harga bahan dan harga jual. Jumlah udang di setiap porsi tidak selalu banyak.
+      </div>
       <div class="guide-list">
         ${customerGuide.map((section, index) => `
           <article class="guide-card card">

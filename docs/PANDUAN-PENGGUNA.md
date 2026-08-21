@@ -36,6 +36,10 @@ Kuota setiap PO baru dimulai dari jumlah yang telah diatur admin, biasanya 250 p
 
 Jika PO tutup, customer tidak dapat mengirim pesanan sampai admin membuka kembali atau jadwal PO berikutnya dimulai.
 
+### Penting Sebelum Order
+
+Mohon baca deskripsi produk terlebih dahulu. Setiap paket dikemas dalam box ukuran **2.000 ml** untuk porsi **1-2 orang**. Isian dominan kerang hijau, sedangkan isian lainnya menyesuaikan harga bahan dan harga jual. Jumlah udang di setiap porsi tidak selalu banyak.
+
 ## 4. Membuat Pesanan
 
 1. Buka menu **Order**.
