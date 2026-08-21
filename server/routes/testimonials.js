@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import pool from '../db/pool.js';
+import { requireAuth } from './auth.js';
 
 const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
